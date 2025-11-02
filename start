@@ -1,0 +1,159 @@
+#!/bin/bash
+# Calculator Agent - Quick Start Guide
+
+# Get the directory where this script is located
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$SCRIPT_DIR"
+
+echo "======================================================"
+echo "Calculator Agent - Quick Start Guide"
+echo "======================================================"
+echo ""
+
+# Step 1: Activate virtual environment
+echo "Step 1: Activating virtual environment..."
+if [ -f "bin/activate" ]; then
+    source bin/activate
+    echo "✓ Virtual environment activated"
+else
+    echo "✗ Virtual environment not found"
+    exit 1
+fi
+echo ""
+
+# Step 2: Check/Install dependencies
+echo "Step 2: Installing/checking dependencies..."
+pip install -q -r requirements.txt
+if [ $? -eq 0 ]; then
+    echo "✓ Dependencies installed"
+else
+    echo "✗ Failed to install dependencies"
+    exit 1
+fi
+echo ""
+
+# Step 3: Test calculator functions
+echo "Step 3: Testing calculator functions..."
+python test_calculator.py
+if [ $? -eq 0 ]; then
+    echo ""
+else
+    echo "✗ Calculator tests failed"
+    exit 1
+fi
+
+# Step 4: Check API Configuration
+echo "Step 4: Checking API Configuration..."
+
+# Check if using Azure OpenAI
+if [[ "${USE_AZURE_OPENAI,,}" =~ ^(true|1|yes)$ ]]; then
+    echo "Mode: Azure OpenAI"
+
+    # Check Azure OpenAI configuration
+    AZURE_CONFIG_OK=true
+
+    if [ -z "$AZURE_OPENAI_ENDPOINT" ]; then
+        echo "⚠ AZURE_OPENAI_ENDPOINT is not set"
+        AZURE_CONFIG_OK=false
+    else
+        echo "✓ AZURE_OPENAI_ENDPOINT is set"
+    fi
+
+    if [ -z "$AZURE_OPENAI_API_KEY" ]; then
+        echo "⚠ AZURE_OPENAI_API_KEY is not set"
+        AZURE_CONFIG_OK=false
+    else
+        echo "✓ AZURE_OPENAI_API_KEY is set"
+    fi
+
+    if [ -z "$AZURE_OPENAI_DEPLOYMENT" ]; then
+        echo "⚠ AZURE_OPENAI_DEPLOYMENT is not set"
+        AZURE_CONFIG_OK=false
+    else
+        echo "✓ AZURE_OPENAI_DEPLOYMENT is set: $AZURE_OPENAI_DEPLOYMENT"
+    fi
+
+    if [ "$AZURE_CONFIG_OK" = false ]; then
+        echo ""
+        echo "ERROR: Azure OpenAI configuration incomplete!"
+        echo ""
+        echo "Required environment variables:"
+        echo "  export AZURE_OPENAI_ENDPOINT='https://your-resource.openai.azure.com/'"
+        echo "  export AZURE_OPENAI_API_KEY='your-azure-api-key'"
+        echo "  export AZURE_OPENAI_DEPLOYMENT='your-deployment-name'"
+        echo ""
+        echo "Optional:"
+        echo "  export AZURE_OPENAI_API_VERSION='2024-02-15-preview'"
+        exit 1
+    fi
+else
+    echo "Mode: Standard OpenAI"
+
+    if [ -n "$OPENAI_API_KEY" ]; then
+        echo "✓ OPENAI_API_KEY is set"
+    else
+        echo "⚠ OPENAI_API_KEY is not set"
+        echo ""
+        echo "Checking for alternative API key sources..."
+
+        # Try to get API key from common Incident AI environment variables
+        if [ -n "$INCIDENT_AI_API_KEY" ]; then
+            export OPENAI_API_KEY="$INCIDENT_AI_API_KEY"
+            echo "✓ Using INCIDENT_AI_API_KEY"
+        elif [ -n "$AI_INSIGHTS_API_KEY" ]; then
+            export OPENAI_API_KEY="$AI_INSIGHTS_API_KEY"
+            echo "✓ Using AI_INSIGHTS_API_KEY"
+        else
+            echo "⚠ No API key found in environment"
+            echo ""
+            echo "Choose your API provider:"
+            echo ""
+            echo "Option 1 - Standard OpenAI:"
+            echo "  export OPENAI_API_KEY='your-api-key-here'"
+            echo ""
+            echo "Option 2 - Azure OpenAI:"
+            echo "  export USE_AZURE_OPENAI=true"
+            echo "  export AZURE_OPENAI_ENDPOINT='https://your-resource.openai.azure.com/'"
+            echo "  export AZURE_OPENAI_API_KEY='your-azure-key'"
+            echo "  export AZURE_OPENAI_DEPLOYMENT='your-deployment-name'"
+            echo ""
+            read -p "Do you want to enter your OpenAI API key now? (y/n) " -n 1 -r
+            echo ""
+            if [[ $REPLY =~ ^[Yy]$ ]]; then
+                read -p "Enter your OpenAI API key: " api_key
+                export OPENAI_API_KEY="$api_key"
+                echo "✓ API key set for this session"
+            else
+                echo "Exiting. Please configure your API access and try again."
+                exit 1
+            fi
+        fi
+    fi
+fi
+echo ""
+
+# Step 5: Run the calculator agent
+echo "Step 5: Starting Calculator Agent..."
+echo "======================================================"
+echo ""
+echo "Note: The agent will use OpenAI's API. This may take a few moments..."
+echo "Press Ctrl+C to exit at any time."
+echo ""
+
+# Run the calculator agent and capture exit code
+python calculator_agent.py
+EXIT_CODE=$?
+
+if [ $EXIT_CODE -ne 0 ]; then
+    echo ""
+    echo "======================================================"
+    echo "⚠ Agent exited with an error"
+    echo ""
+    echo "Common issues:"
+    echo "  1. Invalid API key - Check your API key is correct"
+    echo "  2. API rate limit - You may have hit OpenAI's rate limit"
+    echo "  3. Network issues - Check your internet connection"
+    echo ""
+    echo "To retry: ./start"
+    exit $EXIT_CODE
+fi
