@@ -4,6 +4,16 @@ A LlamaIndex-based calculator agent that performs mathematical calculations thro
 
 ## Quick Start
 
+### 🎮 Demo Mode (No API Required!)
+
+Try the calculator agent immediately without any API keys:
+
+```bash
+./start_demo
+```
+
+This runs a local demo that simulates the AI agent behavior using pattern matching.
+
 ### For Azure OpenAI Users:
 
 ```bash
@@ -25,6 +35,7 @@ export OPENAI_API_KEY='sk-your-api-key'
 
 ## Features
 
+- ✅ **Demo mode** - Try it instantly without API keys!
 - ✅ Natural language math queries
 - ✅ Supports OpenAI and Azure OpenAI
 - ✅ Basic operations: add, subtract, multiply, divide, power
@@ -48,8 +59,10 @@ Ask questions like:
 
 ## Files
 
+- `start_demo` - **Demo mode (no API needed!)**
 - `start` - Main startup script with dependency management
-- `calculator_agent.py` - Calculator agent implementation
+- `calculator_agent.py` - Calculator agent implementation with AI
+- `calculator_demo.py` - Demo calculator without API
 - `test_calculator.py` - Standalone calculator function tests
 - `requirements.txt` - Python dependencies
 

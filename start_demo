@@ -1,0 +1,29 @@
+#!/bin/bash
+# Demo Calculator Agent - No API Required
+
+# Get the directory where this script is located
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$SCRIPT_DIR"
+
+echo "======================================================"
+echo "Calculator Agent - DEMO MODE"
+echo "======================================================"
+echo ""
+echo "This demo runs WITHOUT any API keys!"
+echo "It simulates the AI agent using pattern matching."
+echo ""
+
+# Activate virtual environment
+if [ -f "bin/activate" ]; then
+    source bin/activate
+    echo "✓ Virtual environment activated"
+else
+    echo "⚠ Running without virtual environment"
+fi
+
+echo ""
+echo "Starting demo calculator agent..."
+echo ""
+
+# Run the demo
+python calculator_demo.py
